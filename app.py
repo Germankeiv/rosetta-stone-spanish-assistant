@@ -12,6 +12,7 @@ import queue
 import re
 import threading
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import messagebox, ttk
 import unicodedata
@@ -87,7 +88,7 @@ class PracticeApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("Rosetta Spanish Practice Assistant")
-        self.root.geometry("760x720")
+        self.root.geometry("780x900")
         self.root.minsize(660, 580)
         self.root.configure(bg=self.BG)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -200,6 +201,40 @@ class PracticeApp:
         )
         self.diagnosis.pack(fill="x", pady=(8, 0))
 
+
+        choice_box = tk.LabelFrame(
+            outer, text=" MULTIPLE-CHOICE AI HELPER ", bg=self.PANEL, fg=self.GREEN,
+            font=("Segoe UI", 10, "bold"), padx=10, pady=8,
+        )
+        choice_box.pack(fill="both", expand=True, pady=(14, 0))
+        tk.Label(choice_box, text="Paste the question and choices here:", bg=self.PANEL,
+                 fg=self.TEXT, font=("Segoe UI", 9)).pack(anchor="w")
+        self.choice_question = tk.Entry(
+            choice_box, bg="#17263a", fg=self.TEXT, insertbackground=self.TEXT,
+            relief="flat", font=("Segoe UI", 10),
+        )
+        self.choice_question.pack(fill="x", pady=(4, 6))
+        self.choice_options = tk.Text(
+            choice_box, height=4, wrap="word", bg="#17263a", fg=self.TEXT,
+            insertbackground=self.TEXT, relief="flat", font=("Segoe UI", 10),
+            padx=8, pady=6,
+        )
+        self.choice_options.pack(fill="x", pady=(0, 7))
+        choice_actions = tk.Frame(choice_box, bg=self.PANEL)
+        choice_actions.pack(fill="x")
+        ttk.Button(choice_actions, text="COPY QUESTION + OPEN CHATGPT",
+                   command=self.open_choice_helper).pack(side="left")
+        tk.Label(choice_box, text="Paste ChatGPT's explanation below to show it in the LED:",
+                 bg=self.PANEL, fg=self.MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(8, 3))
+        self.ai_explanation = tk.Text(
+            choice_box, height=2, wrap="word", bg="#17263a", fg=self.TEXT,
+            insertbackground=self.TEXT, relief="flat", font=("Segoe UI", 10),
+            padx=8, pady=6,
+        )
+        self.ai_explanation.pack(fill="x")
+        ttk.Button(choice_box, text="SHOW EXPLANATION IN FLOATING LED",
+                   command=self.show_ai_explanation).pack(anchor="e", pady=(6, 0))
+
         note = (
             "Note: this is a study aid, not an official Rosetta Stone score. "
             "It only checks text you provide; it does not read, answer, or submit lessons."
@@ -246,7 +281,7 @@ class PracticeApp:
             return
         labels = {"correct": "CORRECT ✓", "close": "ALMOST", "incorrect": "TRY AGAIN", "missing": "READY"}
         self.led_status.config(text=labels.get(status, "READY"), fg=color)
-        self.led_detail.config(text=detail[:80])
+        self.led_detail.config(text=detail[:220])
         self.overlay.configure(bg=color)
         for child in self.overlay.winfo_children():
             child.configure(bg=color)
@@ -313,6 +348,34 @@ class PracticeApp:
             self.overlay.attributes("-topmost", True)
             self.position_overlay()
             self.overlay_visible = True
+
+
+    def open_choice_helper(self):
+        question = self.choice_question.get().strip()
+        choices = self.choice_options.get("1.0", "end").strip()
+        if not question or not choices:
+            self.set_status("Enter the question and answer choices first.", self.YELLOW)
+            return
+        prompt = (
+            "Help me learn this Spanish exercise. Identify the best answer, explain "
+            "the grammar or vocabulary clue, and briefly explain why the other choices "
+            "do not fit. If there is not enough context, say so instead of guessing.\n\n"
+            f"Question: {question}\nChoices:\n{choices}"
+        )
+        self.root.clipboard_clear()
+        self.root.clipboard_append(prompt)
+        self.root.update()
+        webbrowser.open("https://chatgpt.com/")
+        self.set_status("Question copied. Paste it into ChatGPT to get an explanation.", self.GREEN)
+        self.set_led("missing", "Question copied — paste into ChatGPT for help.", self.GREEN)
+
+    def show_ai_explanation(self):
+        explanation = self.ai_explanation.get("1.0", "end").strip()
+        if not explanation:
+            self.set_status("Paste an explanation first.", self.YELLOW)
+            return
+        self.set_led("close", explanation, self.YELLOW)
+        self.set_status("Explanation displayed in the floating LED.", self.GREEN)
 
     def start_microphone(self):
         try:
