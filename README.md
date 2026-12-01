@@ -1,2 +1,49 @@
-# rosetta-stone-spanish-assistant
-ai assistant for rosetta stone
+# Rosetta Stone Spanish Practice Assistant
+
+A small Windows-friendly study companion with a floating, always-on-top LED panel in the upper-right corner.
+
+## What it does
+
+- Compare a reference Spanish phrase with your own typed answer.
+- Show **CORRECT**, **ALMOST**, or **TRY AGAIN** in the floating LED.
+- Optionally ignore accent marks when comparing (you can switch this off to check accents).
+- Optionally recognize your spoken Spanish answer and place the transcription in the answer box.
+- Save your practice count, text-match accuracy, and streak locally in `progress.json`.
+- Show or hide the floating LED panel.
+
+**Important:** the displayed percentage is a local text similarity/match estimate, not an official Rosetta Stone grade. This app does not access Rosetta Stone's private lesson data, reveal lesson answers, auto-complete activities, or submit anything. Enter the reference phrase from your study material yourself, then practice recalling and checking your own response.
+
+## Requirements
+
+- Windows 10/11
+- Python 3.10 or newer
+- Tkinter (included with most standard Windows Python installers)
+
+Voice input is optional and requires an internet connection for Google speech recognition.
+
+## Run it
+
+1. Download or clone this repository.
+2. Double-click `run.bat`.
+3. The main practice window and small LED panel will open. The LED stays above other windows and starts near the top-right corner of your display.
+4. Enter the reference phrase and your attempt, then click **CHECK MY ANSWER**.
+
+## Optional microphone setup
+
+Open Command Prompt in this folder and run:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Then click **SPEAK ANSWER** in the app. If Windows cannot find a microphone, check Windows microphone permissions and your default input device.
+
+## Progress and privacy
+
+Your progress is stored only in the local `progress.json` file beside the app. The app does not send typed answers or progress anywhere. Optional speech recognition sends microphone audio to Google's recognition service through the SpeechRecognition library; use typed answers if you do not want that.
+
+## Troubleshooting
+
+- If the window does not open, install Python from python.org and enable **Add Python to PATH** during setup.
+- If `tkinter` is missing, rerun the Python installer and include **tcl/tk and IDLE**.
+- Voice input is optional; the text checker works without extra packages.
