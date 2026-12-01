@@ -12,6 +12,7 @@ import queue
 import re
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 import webbrowser
 from pathlib import Path
 from tkinter import messagebox, ttk
@@ -84,9 +85,17 @@ class PracticeApp:
     YELLOW = "#ffd166"
     TEXT = "#e8f0ff"
     MUTED = "#93a4bd"
+    THEMES = {"Midnight": ("#0b1220", "#111d2e", "#51ff9a", "#e8f0ff", "#93a4bd", "#17263a", "#06140d"), "Ocean": ("#071b2b", "#10334a", "#55d6ff", "#e8f7ff", "#9bbdce", "#16425c", "#06283a"), "Forest": ("#102018", "#1b3527", "#9be37a", "#eff8e9", "#b0c5a8", "#254633", "#0b2818"), "Sunset": ("#251522", "#40233b", "#ffb36b", "#fff0e8", "#d2aebc", "#583047", "#321627")}
 
     def __init__(self, root: tk.Tk):
         self.root = root
+        self.settings = self.load_settings()
+        self.theme_name = self.settings.get("theme", "Midnight")
+        if self.theme_name not in self.THEMES:
+            self.theme_name = "Midnight"
+        self.font_family = self.settings.get("font_family", "Segoe UI")
+        self.overlay_opacity = max(0.65, min(1.0, float(self.settings.get("overlay_opacity", 0.96))))
+        self.apply_palette()
         self.root.title("Rosetta Spanish Practice Assistant")
         self.root.geometry("780x900")
         self.root.minsize(660, 580)
@@ -103,13 +112,27 @@ class PracticeApp:
         self.update_stats()
         self.root.after(100, self.poll_queue)
 
+    def apply_palette(self):
+        self.BG, self.PANEL, self.GREEN, self.TEXT, self.MUTED, self.FIELD, self.OVERLAY_BG = self.THEMES[self.theme_name]
+
+    def load_settings(self):
+        try:
+            value = json.loads((APP_DIR / "settings.json").read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def save_settings(self):
+        data = {"theme": self.theme_name, "font_family": self.font_family, "overlay_opacity": self.overlay_opacity}
+        (APP_DIR / "settings.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+
     def configure_style(self):
         style = ttk.Style()
         style.theme_use("clam")
         style.configure("TFrame", background=self.BG)
         style.configure("Panel.TFrame", background=self.PANEL)
-        style.configure("TLabel", background=self.BG, foreground=self.TEXT, font=("Segoe UI", 10))
-        style.configure("Title.TLabel", background=self.BG, foreground=self.GREEN, font=("Segoe UI", 20, "bold"))
+        style.configure("TLabel", background=self.BG, foreground=self.TEXT, font=(self.font_family, 10))
+        style.configure("Title.TLabel", background=self.BG, foreground=self.GREEN, font=(self.font_family, 20, "bold"))
         style.configure("Muted.TLabel", background=self.BG, foreground=self.MUTED)
         style.configure("TButton", font=("Segoe UI", 10, "bold"), padding=8)
         style.configure("TCheckbutton", background=self.PANEL, foreground=self.TEXT)
@@ -136,6 +159,11 @@ class PracticeApp:
             self.set_status("Could not save progress file.", self.RED)
 
     def build_main(self):
+        menu = tk.Menu(self.root)
+        settings_menu = tk.Menu(menu, tearoff=0)
+        settings_menu.add_command(label="Appearance settings...", command=self.open_settings)
+        menu.add_cascade(label="Settings", menu=settings_menu)
+        self.root.config(menu=menu)
         outer = ttk.Frame(self.root, padding=22)
         outer.pack(fill="both", expand=True)
 
@@ -156,7 +184,7 @@ class PracticeApp:
 
         ttk.Label(outer, text="REFERENCE ANSWER (what you're practicing)").pack(anchor="w")
         self.expected = tk.Text(
-            outer, height=3, wrap="word", bg="#17263a", fg=self.TEXT,
+            outer, height=3, wrap="word", bg=self.FIELD, fg=self.TEXT,
             insertbackground=self.TEXT, relief="flat", font=("Segoe UI", 12),
             padx=10, pady=9,
         )
@@ -242,11 +270,67 @@ class PracticeApp:
         tk.Label(outer, text=note, bg=self.BG, fg=self.MUTED, wraplength=700,
                  justify="left", font=("Segoe UI", 9)).pack(anchor="w", side="bottom", pady=(18, 0))
 
+    def open_settings(self):
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Appearance Settings")
+        dialog.configure(bg=self.PANEL)
+        dialog.transient(self.root)
+        dialog.grab_set()
+        body = tk.Frame(dialog, bg=self.PANEL, padx=18, pady=16)
+        body.pack(fill="both", expand=True)
+        tk.Label(body, text="COLOR THEME", bg=self.PANEL, fg=self.TEXT).pack(anchor="w")
+        theme_var = tk.StringVar(value=self.theme_name)
+        ttk.Combobox(body, textvariable=theme_var, values=list(self.THEMES), state="readonly").pack(fill="x", pady=(4, 12))
+        tk.Label(body, text="FONT", bg=self.PANEL, fg=self.TEXT).pack(anchor="w")
+        font_var = tk.StringVar(value=self.font_family)
+        fonts = ["Segoe UI", "Arial", "Calibri", "Consolas", "Verdana", "Georgia", "Trebuchet MS"]
+        ttk.Combobox(body, textvariable=font_var, values=fonts, state="readonly").pack(fill="x", pady=(4, 12))
+        tk.Label(body, text="FLOATING PANEL OPACITY", bg=self.PANEL, fg=self.TEXT).pack(anchor="w")
+        opacity_var = tk.DoubleVar(value=self.overlay_opacity)
+        tk.Scale(body, variable=opacity_var, from_=0.65, to=1.0, resolution=0.05, orient="horizontal", bg=self.PANEL, fg=self.TEXT, troughcolor=self.FIELD, highlightthickness=0).pack(fill="x")
+        def apply():
+            old = {"#0b1220": self.BG, "#111d2e": self.PANEL, "#51ff9a": self.GREEN, "#e8f0ff": self.TEXT, "#93a4bd": self.MUTED, "#17263a": self.FIELD, "#06140d": self.OVERLAY_BG}
+            self.theme_name = theme_var.get()
+            self.font_family = font_var.get()
+            self.overlay_opacity = float(opacity_var.get())
+            self.apply_palette()
+            self.root.configure(bg=self.BG)
+            self.overlay.configure(bg=self.OVERLAY_BG)
+            self.overlay.attributes("-alpha", self.overlay_opacity)
+            self.refresh_widget_styles(self.root, old)
+            self.refresh_widget_styles(self.overlay, old)
+            self.configure_style()
+            self.save_settings()
+            dialog.destroy()
+        buttons = tk.Frame(body, bg=self.PANEL)
+        buttons.pack(fill="x", pady=(12, 0))
+        ttk.Button(buttons, text="CANCEL", command=dialog.destroy).pack(side="right")
+        ttk.Button(buttons, text="SAVE", command=apply).pack(side="right", padx=8)
+
+    def refresh_widget_styles(self, parent, old):
+        for widget in parent.winfo_children():
+            for option in ("bg", "background", "fg", "foreground", "insertbackground"):
+                try:
+                    value = widget.cget(option)
+                    if value in old:
+                        new_value = {"#0b1220": self.BG, "#111d2e": self.PANEL, "#51ff9a": self.GREEN, "#e8f0ff": self.TEXT, "#93a4bd": self.MUTED, "#17263a": self.FIELD, "#06140d": self.OVERLAY_BG}[value]
+                        widget.configure(**{option: new_value})
+                except (tk.TclError, TypeError):
+                    pass
+            try:
+                font_obj = tkfont.Font(root=self.root, font=widget.cget("font"))
+                font_obj.configure(family=self.font_family)
+                widget.configure(font=font_obj)
+            except (tk.TclError, TypeError):
+                pass
+            self.refresh_widget_styles(widget, old)
+
     def build_overlay(self):
         self.overlay = tk.Toplevel(self.root)
         self.overlay.title("Spanish LED")
-        self.overlay.configure(bg="#06140d")
+        self.overlay.configure(bg=self.OVERLAY_BG)
         self.overlay.attributes("-topmost", True)
+        self.overlay.attributes("-alpha", self.overlay_opacity)
         self.overlay.resizable(False, False)
         self.overlay.geometry("340x190")
         self.position_overlay()
@@ -256,7 +340,7 @@ class PracticeApp:
         border.pack(fill="both", expand=True)
         inside = tk.Frame(border, bg="#06140d", padx=13, pady=10)
         inside.pack(fill="both", expand=True)
-        tk.Label(inside, text="ROSETTA • SPANISH", bg="#06140d", fg="#8ab99b",
+        tk.Label(inside, text="ROSETTA • SPANISH", bg="#06140d", fg=self.MUTED,
                  font=("Consolas", 9, "bold")).pack(anchor="w")
         self.led_status = tk.Label(
             inside, text="READY", bg="#06140d", fg=self.GREEN,
@@ -264,7 +348,7 @@ class PracticeApp:
         )
         self.led_status.pack(anchor="w", pady=(4, 0))
         self.led_detail = tk.Label(
-            inside, text="Waiting for an answer", bg="#06140d", fg="#b3c9ba",
+            inside, text="Waiting for an answer", bg="#06140d", fg=self.TEXT,
             font=("Consolas", 9), wraplength=300, justify="left",
         )
         self.led_detail.pack(anchor="w", pady=(1, 0))
@@ -362,12 +446,18 @@ class PracticeApp:
             "do not fit. If there is not enough context, say so instead of guessing.\n\n"
             f"Question: {question}\nChoices:\n{choices}"
         )
-        self.root.clipboard_clear()
-        self.root.clipboard_append(prompt)
-        self.root.update()
-        webbrowser.open("https://chatgpt.com/")
-        self.set_status("Question copied. Paste it into ChatGPT to get an explanation.", self.GREEN)
-        self.set_led("missing", "Question copied — paste into ChatGPT for help.", self.GREEN)
+        prompt_window = tk.Toplevel(self.root)
+        prompt_window.title("Spanish Study Prompt")
+        prompt_window.configure(bg=self.PANEL)
+        prompt_window.geometry("540x390")
+        tk.Label(prompt_window, text="Clipboard-free prompt preview. If Rosetta Stone blocks copying, read this and type the question and choices into ChatGPT manually.", bg=self.PANEL, fg=self.TEXT, wraplength=500, justify="left").pack(anchor="w", padx=12, pady=10)
+        prompt_box = tk.Text(prompt_window, wrap="word", bg=self.FIELD, fg=self.TEXT, insertbackground=self.TEXT, relief="flat", padx=10, pady=8)
+        prompt_box.pack(fill="both", expand=True, padx=12, pady=(0, 10))
+        prompt_box.insert("1.0", prompt)
+        prompt_box.focus_set()
+        ttk.Button(prompt_window, text="OPEN CHATGPT", command=lambda: webbrowser.open("https://chatgpt.com/")).pack(anchor="e", padx=12, pady=(0, 12))
+        self.set_status("Study prompt opened in its own window.", self.GREEN)
+        self.set_led("missing", "Study prompt is ready in its own window.", self.GREEN)
 
     def show_ai_explanation(self):
         explanation = self.ai_explanation.get("1.0", "end").strip()
