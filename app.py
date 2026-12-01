@@ -134,7 +134,7 @@ class PracticeApp:
         style.configure("TLabel", background=self.BG, foreground=self.TEXT, font=(self.font_family, 10))
         style.configure("Title.TLabel", background=self.BG, foreground=self.GREEN, font=(self.font_family, 20, "bold"))
         style.configure("Muted.TLabel", background=self.BG, foreground=self.MUTED)
-        style.configure("TButton", font=("Segoe UI", 10, "bold"), padding=8)
+        style.configure("TButton", font=(self.font_family, 10, "bold"), padding=8)
         style.configure("TCheckbutton", background=self.PANEL, foreground=self.TEXT)
 
     def load_stats(self):
@@ -338,17 +338,17 @@ class PracticeApp:
 
         border = tk.Frame(self.overlay, bg=self.GREEN, padx=2, pady=2)
         border.pack(fill="both", expand=True)
-        inside = tk.Frame(border, bg="#06140d", padx=13, pady=10)
+        inside = tk.Frame(border, bg=self.OVERLAY_BG, padx=13, pady=10)
         inside.pack(fill="both", expand=True)
-        tk.Label(inside, text="ROSETTA • SPANISH", bg="#06140d", fg=self.MUTED,
+        tk.Label(inside, text="ROSETTA • SPANISH", bg=self.OVERLAY_BG, fg=self.MUTED,
                  font=("Consolas", 9, "bold")).pack(anchor="w")
         self.led_status = tk.Label(
-            inside, text="READY", bg="#06140d", fg=self.GREEN,
+            inside, text="READY", bg=self.OVERLAY_BG, fg=self.GREEN,
             font=("Consolas", 22, "bold"),
         )
         self.led_status.pack(anchor="w", pady=(4, 0))
         self.led_detail = tk.Label(
-            inside, text="Waiting for an answer", bg="#06140d", fg=self.TEXT,
+            inside, text="Waiting for an answer", bg=self.OVERLAY_BG, fg=self.TEXT,
             font=("Consolas", 9), wraplength=300, justify="left",
         )
         self.led_detail.pack(anchor="w", pady=(1, 0))
