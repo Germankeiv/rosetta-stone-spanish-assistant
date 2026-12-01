@@ -53,6 +53,28 @@ def compare_answers(expected: str, actual: str, ignore_accents: bool = False) ->
     return {"status": "incorrect", "percent": percent, "message": "NOT A MATCH — compare your answer and try again."}
 
 
+def diagnose_answer(expected: str, actual: str, ignore_accents: bool = False) -> str:
+    """Explain word-level differences between the reference and the learner's answer."""
+    target = normalize(expected, ignore_accents).split()
+    answer = normalize(actual, ignore_accents).split()
+    if not target or not answer:
+        return "Enter both the reference phrase and your answer."
+    matcher = difflib.SequenceMatcher(None, target, answer)
+    notes = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "delete":
+            notes.append("Missing word(s): " + " ".join(target[i1:i2]))
+        elif tag == "insert":
+            notes.append("Extra word(s): " + " ".join(answer[j1:j2]))
+        elif tag == "replace":
+            notes.append("Check " + " ".join(answer[j1:j2]) + " — reference has " + " ".join(target[i1:i2]))
+    if not notes:
+        return "No word differences found."
+    return "What's different: " + "; ".join(notes) + "."
+
+
 class PracticeApp:
     BG = "#0b1220"
     PANEL = "#111d2e"
@@ -65,7 +87,7 @@ class PracticeApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("Rosetta Spanish Practice Assistant")
-        self.root.geometry("760x650")
+        self.root.geometry("760x720")
         self.root.minsize(660, 580)
         self.root.configure(bg=self.BG)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -172,6 +194,11 @@ class PracticeApp:
             justify="left", wraplength=700,
         )
         self.detail.pack(fill="x")
+        self.diagnosis = tk.Label(
+            outer, text="", bg=self.BG, fg=self.YELLOW, font=("Segoe UI", 10),
+            anchor="w", justify="left", wraplength=700,
+        )
+        self.diagnosis.pack(fill="x", pady=(8, 0))
 
         note = (
             "Note: this is a study aid, not an official Rosetta Stone score. "
@@ -186,7 +213,7 @@ class PracticeApp:
         self.overlay.configure(bg="#06140d")
         self.overlay.attributes("-topmost", True)
         self.overlay.resizable(False, False)
-        self.overlay.geometry("300x142")
+        self.overlay.geometry("340x190")
         self.position_overlay()
         self.overlay.protocol("WM_DELETE_WINDOW", self.toggle_overlay)
 
@@ -203,16 +230,16 @@ class PracticeApp:
         self.led_status.pack(anchor="w", pady=(4, 0))
         self.led_detail = tk.Label(
             inside, text="Waiting for an answer", bg="#06140d", fg="#b3c9ba",
-            font=("Consolas", 9), wraplength=260, justify="left",
+            font=("Consolas", 9), wraplength=300, justify="left",
         )
         self.led_detail.pack(anchor="w", pady=(1, 0))
 
     def position_overlay(self):
         self.root.update_idletasks()
-        width = 300
+        width = 340
         x = self.root.winfo_screenwidth() - width - 22
         y = 24
-        self.overlay.geometry(f"{width}x142+{x}+{y}")
+        self.overlay.geometry(f"{width}x190+{x}+{y}")
 
     def set_led(self, status: str, detail: str, color: str):
         if not self.overlay.winfo_exists():
@@ -232,6 +259,7 @@ class PracticeApp:
         if result["status"] == "missing":
             self.set_status(result["message"], self.YELLOW)
             self.set_led("missing", result["message"], self.YELLOW)
+            self.diagnosis.config(text=result["message"], fg=self.YELLOW)
             return
 
         self.stats["checked"] += 1
@@ -253,7 +281,9 @@ class PracticeApp:
         self.detail.config(
             text=f"Text match: {result['percent']}% • Reference: {expected} • Your answer: {actual}"
         )
-        self.set_led(result["status"], f"Text match: {result['percent']}%", color)
+        explanation = diagnose_answer(expected, actual, self.ignore_accents.get())
+        self.diagnosis.config(text=explanation, fg=color)
+        self.set_led(result["status"], explanation, color)
 
     def set_status(self, message: str, color: str):
         self.feedback.config(text=message, fg=color)
@@ -271,6 +301,7 @@ class PracticeApp:
         self.actual.delete("1.0", "end")
         self.set_status("Ready when you are.", self.MUTED)
         self.detail.config(text="Enter a reference phrase and your attempt to compare them.")
+        self.diagnosis.config(text="")
         self.set_led("missing", "Waiting for an answer", self.GREEN)
 
     def toggle_overlay(self):
