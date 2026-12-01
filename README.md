@@ -5,13 +5,15 @@ A small Windows-friendly study companion with a floating, always-on-top LED pane
 ## What it does
 
 - Compare a reference Spanish phrase with your own typed answer.
+- Explain missing, extra, and replaced words after a typing attempt.
 - Show **CORRECT**, **ALMOST**, or **TRY AGAIN** in the floating LED.
 - Optionally ignore accent marks when comparing (you can switch this off to check accents).
 - Optionally recognize your spoken Spanish answer and place the transcription in the answer box.
 - Save your practice count, text-match accuracy, and streak locally in `progress.json`.
-- Show or hide the floating LED panel.
+- Show or hide the floating LED panel; the larger panel can display a longer explanation.
+- Paste a multiple-choice Spanish question and its options, copy a learning prompt, and open ChatGPT for an explanation. Paste the explanation back into the app to display it in the floating LED.
 
-**Important:** the displayed percentage is a local text similarity/match estimate, not an official Rosetta Stone grade. This app does not access Rosetta Stone's private lesson data, reveal lesson answers, auto-complete activities, or submit anything. Enter the reference phrase from your study material yourself, then practice recalling and checking your own response.
+**Important:** the displayed percentage is a local text similarity/match estimate, not an official Rosetta Stone grade. This app does not access Rosetta Stone's private lesson data, read the screen, auto-complete activities, or submit anything. For typing practice, enter the reference phrase yourself so the local checker can point out word differences. For multiple-choice practice, the app copies the question and options to your clipboard and opens ChatGPT; you paste the prompt there, review its explanation, then paste that explanation back into the app if you want it shown in the floating LED. ChatGPT's answer is a study suggestion, not a guaranteed answer key—check the lesson context.
 
 ## Requirements
 
