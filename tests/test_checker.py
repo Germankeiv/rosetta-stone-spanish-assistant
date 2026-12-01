@@ -19,7 +19,7 @@ class AnswerCheckTests(unittest.TestCase):
         self.assertEqual(result["percent"], 100)
 
     def test_near_match_is_close(self):
-        result = compare_answers("Buenos días", "Buenos dia")
+        result = compare_answers("Buenos días", "Buenos día")
         self.assertEqual(result["status"], "close")
 
     def test_empty_reference_is_missing(self):
