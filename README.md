@@ -11,9 +11,10 @@ A small Windows-friendly study companion with a floating, always-on-top LED pane
 - Optionally recognize your spoken Spanish answer and place the transcription in the answer box.
 - Save your practice count, text-match accuracy, and streak locally in `progress.json`.
 - Show or hide the floating LED panel; the larger panel can display a longer explanation.
-- Paste a multiple-choice Spanish question and its options, copy a learning prompt, and open ChatGPT for an explanation. Paste the explanation back into the app to display it in the floating LED.
+- Choose from four color themes (Midnight, Ocean, Forest, and Sunset), select a font, and adjust floating-panel opacity. Preferences are saved locally in `settings.json`.
+- Enter a multiple-choice Spanish question and its options, preview a study prompt in a separate window, and open ChatGPT. If the lesson site blocks clipboard use, read the prompt and type the question manually. You can enter an explanation in the app to display it in the floating LED.
 
-**Important:** the displayed percentage is a local text similarity/match estimate, not an official Rosetta Stone grade. This app does not access Rosetta Stone's private lesson data, read the screen, auto-complete activities, or submit anything. For typing practice, enter the reference phrase yourself so the local checker can point out word differences. For multiple-choice practice, the app copies the question and options to your clipboard and opens ChatGPT; you paste the prompt there, review its explanation, then paste that explanation back into the app if you want it shown in the floating LED. ChatGPT's answer is a study suggestion, not a guaranteed answer key—check the lesson context.
+**Important:** the displayed percentage is a local text similarity/match estimate, not an official Rosetta Stone grade. This app does not access Rosetta Stone's private lesson data, read the screen, auto-complete activities, or submit anything. For typing practice, enter the reference phrase yourself so the local checker can point out word differences. For multiple-choice practice, the app shows a prompt preview and opens ChatGPT; if copying is unavailable, manually type the question and choices into ChatGPT. Review its explanation and enter it in the app if you want it shown in the floating LED. ChatGPT's answer is a study suggestion, not a guaranteed answer key—check the lesson context.
 
 ## Requirements
 
@@ -42,7 +43,7 @@ Then click **SPEAK ANSWER** in the app. If Windows cannot find a microphone, che
 
 ## Progress and privacy
 
-Your progress is stored only in the local `progress.json` file beside the app. The app does not send typed answers or progress anywhere. Optional speech recognition sends microphone audio to Google's recognition service through the SpeechRecognition library; use typed answers if you do not want that.
+Your progress is stored only in the local `progress.json` file beside the app. Appearance preferences are stored locally in `settings.json`. The app does not send typed answers or progress anywhere. Optional speech recognition sends microphone audio to Google's recognition service through the SpeechRecognition library; use typed answers if you do not want that.
 
 ## Troubleshooting
 
