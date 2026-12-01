@@ -1,6 +1,6 @@
 import unittest
 
-from app import compare_answers, normalize
+from app import compare_answers, diagnose_answer, normalize
 
 
 class AnswerCheckTests(unittest.TestCase):
@@ -21,6 +21,14 @@ class AnswerCheckTests(unittest.TestCase):
     def test_near_match_is_close(self):
         result = compare_answers("Buenos días", "Buenos día")
         self.assertEqual(result["status"], "close")
+
+    def test_diagnosis_finds_missing_word(self):
+        message = diagnose_answer("Yo quiero comer", "Yo quiero")
+        self.assertIn("Missing word(s): comer", message)
+
+    def test_diagnosis_finds_replaced_word(self):
+        message = diagnose_answer("Yo quiero agua", "Yo quiero leche")
+        self.assertIn("reference has agua", message)
 
     def test_empty_reference_is_missing(self):
         self.assertEqual(compare_answers("", "hola")["status"], "missing")
